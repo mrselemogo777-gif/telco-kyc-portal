@@ -2,7 +2,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Telco KYC & Business & IT Support Portal",
+    page_title="Telco KYC & Business IT Support Portal",
     page_icon="🏢",
     layout="wide",
 )
@@ -22,7 +22,7 @@ if not _has_data:
 import styles
 styles.apply()
 
-from config import APP_NAME, APP_VERSION, DIVISION, LOCATION, CONTACT_CENTER
+from config import APP_NAME, APP_VERSION, DIVISION, LOCATION
 from models import auth, kyc, qa, reconciliation as rec, sla, software_dev as dev, cx
 
 
@@ -42,42 +42,32 @@ if "user" not in st.session_state:
     st.caption(f"{DIVISION} · {LOCATION}")
     st.divider()
 
-    col1, col2 = st.columns([2, 1])
-    with col1:
-        st.markdown("### 🔐 Sign in")
-        st.caption("Demo accounts — use any of the following:")
-        st.code(
-            "intern  / intern123   → Intern\n"
-            "officer / officer123  → Business Support Officer\n"
-            "lead    / lead123     → Team Lead\n"
-            "manager / manager123  → Manager",
-            language="text",
-        )
-        with st.form("login"):
-            u = st.text_input("Username")
-            p = st.text_input("Password", type="password")
-            submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
-        if submitted:
-            user = auth.verify(u.strip(), p)
-            if user:
-                st.session_state.user = user
-                st.rerun()
-            else:
-                st.error("Invalid credentials.")
-    with col2:
-        st.markdown("### ℹ️ About")
-        st.write(f"**Division:** {DIVISION}")
-        st.write(f"**Location:** {LOCATION}")
-        st.write(f"**Version:** v{APP_VERSION}")
-        st.write("**Contact Center**")
-        for k, v in CONTACT_CENTER.items():
-            st.write(f"- {k}: **{v}**")
+    st.markdown("### 🔐 Sign in")
+    st.caption("Demo accounts — use any of the following:")
+    st.code(
+        "intern  / intern123   → Intern\n"
+        "officer / officer123  → Business Support Officer\n"
+        "lead    / lead123     → Team Lead\n"
+        "manager / manager123  → Manager",
+        language="text",
+    )
+    with st.form("login"):
+        u = st.text_input("Username")
+        p = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
+    if submitted:
+        user = auth.verify(u.strip(), p)
+        if user:
+            st.session_state.user = user
+            st.rerun()
+        else:
+            st.error("Invalid credentials.")
     _footer()
     st.stop()
 
 user = st.session_state.user
 
-#  Sidebar 
+# Sidebar 
 with st.sidebar:
     st.markdown("## 🏢 Telco KYC")
     st.caption(f"{DIVISION} · {LOCATION}")
@@ -98,18 +88,14 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     st.divider()
-    st.caption("**Contact Center**")
-    for k, v in CONTACT_CENTER.items():
-        st.caption(f"{k}: {v}")
-    st.divider()
     if st.button("🚪 Sign out", use_container_width=True):
         st.session_state.pop("user", None)
         st.rerun()
     st.caption(f"v{APP_VERSION}")
 
-# Router 
+#  Router 
 if page == "🏠 Dashboard":
-    st.title("🏠 Business & IT Support Dashboard")
+    st.title("🏠 Business IT Support Dashboard")
     st.caption(f"Welcome, {user['name']} — {user['role']}")
 
     kstats = kyc.dashboard_stats()
