@@ -2,7 +2,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Telco KYC & Business Support Portal",
+    page_title="Telco KYC & Business & IT Support Portal",
     page_icon="🏢",
     layout="wide",
 )
@@ -36,9 +36,9 @@ def _footer():
     )
 
 
-# ----------------------------- Auth gate -----------------------------
+#  Auth gate 
 if "user" not in st.session_state:
-    st.markdown("## 🏢 Telco KYC & Business Support Portal")
+    st.markdown("## 🏢 Telco KYC & Business IT Support Portal")
     st.caption(f"{DIVISION} · {LOCATION}")
     st.divider()
 
@@ -77,7 +77,7 @@ if "user" not in st.session_state:
 
 user = st.session_state.user
 
-# ----------------------------- Sidebar -------------------------------
+#  Sidebar 
 with st.sidebar:
     st.markdown("## 🏢 Telco KYC")
     st.caption(f"{DIVISION} · {LOCATION}")
@@ -107,9 +107,9 @@ with st.sidebar:
         st.rerun()
     st.caption(f"v{APP_VERSION}")
 
-# ----------------------------- Router --------------------------------
+# Router 
 if page == "🏠 Dashboard":
-    st.title("🏠 Business Support Dashboard")
+    st.title("🏠 Business & IT Support Dashboard")
     st.caption(f"Welcome, {user['name']} — {user['role']}")
 
     kstats = kyc.dashboard_stats()
