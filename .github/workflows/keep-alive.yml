@@ -1,0 +1,68 @@
+name: Keep Streamlit App Awake
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-v1
+          restore-keys: |
+            playwright-chromium-${{ runner.os }}-
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium
+
+      - name: Wake Streamlit app
+        run: |
+          node -e '
+            const { chromium } = require("playwright");
+            (async () => {
+              const browser = await chromium.launch();
+              const page = await browser.newPage();
+              try {
+                await page.goto("https://telco-kyc-support.streamlit.app/", { waitUntil: "networkidle", timeout: 60000 });
+                const wakeBtn = page.locator("button:has-text(\"get this app back up\")");
+                if (await wakeBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+                  console.log("Sleep screen detected — clicking wake button");
+                  await wakeBtn.click();
+                  await page.waitForTimeout(15000);
+                } else {
+                  console.log("App already awake");
+                }
+                await page.waitForTimeout(10000);
+                console.log("Done — app should be awake");
+              } catch (err) {
+                console.error("Error:", err.message);
+                process.exit(1);
+              } finally {
+                await browser.close();
+              }
+            })();
+          '
+
+      - name: Verify app is awake
+        run: |
+          sleep 20
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" https://telco-kyc-support.streamlit.app)
+          echo "HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "⚠️ App may still be asleep (HTTP $CODE)"
+            exit 1
+          fi
