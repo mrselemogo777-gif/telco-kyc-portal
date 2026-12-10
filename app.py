@@ -1,4 +1,4 @@
-"""Telco KYC & Business Support Portal — Streamlit entry point."""
+"""Telco KYC & Business IT Support Portal — Streamlit entry point."""
 import streamlit as st
 
 st.set_page_config(
