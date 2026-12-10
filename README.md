@@ -31,6 +31,7 @@ Open <http://localhost:8501>. Login with any demo account shown on the sign-in s
 ## Deploy
 
 Deployed via Streamlit Community Cloud. Python 3.11 pinned in runtime.txt.
+open https://telco-kyc-support.streamlit.app/ 
 
 ---
 
